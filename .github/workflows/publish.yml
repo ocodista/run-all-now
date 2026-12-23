@@ -77,6 +77,12 @@ jobs:
           cargo clippy --all-targets -- -D warnings
           npm test
           npm pack --dry-run
+      - name: Check platform packages are on npm
+        run: |
+          version=$(node -p "require('./package.json').version")
+          for pkg in $(node -p "Object.keys(require('./package.json').optionalDependencies).join(' ')"); do
+            npm view "$pkg@$version" version >/dev/null || { echo "::error::$pkg@$version is not on npm; refusing to publish run-all-now"; exit 1; }
+          done
       - name: Publish main package
         run: npm publish --access public --provenance
         env:
